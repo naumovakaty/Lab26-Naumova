@@ -49,6 +49,36 @@ catch (IOException)
     Console.WriteLine("Ошибка чтения или записи файла");
 }
 
+//вариант 3
+string wordsPath = Path.Combine(dataDirectory, "words.txt");
+string wordsReportPath = Path.Combine(dataDirectory, "words-report.txt");
+
+if (File.Exists(wordsPath)) {
+    string[] wordLines = File.ReadAllLines(wordsPath, Encoding.UTF8);
+    Dictionary<string, int> wordCounts = CountWordInLines(wordLines);
+
+    List<string> wordsReport = new List<string>();
+
+    if(wordCounts.Count == 0) {
+        wordsReport.Add("Нет слов для анализа");
+    }
+    else{
+        foreach(KeyValuePair<string, int> pair in wordCounts) {
+            wordsReport.Add($"{pair.Key}: {pair.Value}");
+        }
+    }
+    File.WriteAllLines(wordsReportPath, wordsReport, Encoding.UTF8);
+
+    Console.WriteLine(">>> Отчёт по частоте слов <<<");
+    foreach(string line in wordsReport) {
+        Console.WriteLine(line);
+    }
+    Console.WriteLine("Отчёт по словам сохранен: {Path.GetFullPath(wordsReportPath)}");
+}
+else {
+    Console.WriteLine("Файл words.txt не найден");
+}
+
 //метод
 int SumScores(List<int> scores) 
 {
@@ -100,3 +130,29 @@ List<int> ParseScores(string[] lines)
     return scores;
 }
 
+Dictionary<string, int> CountWordInLines(string[] lines){
+    Dictionary<string, int> counts = new Dictionary<string, int>();
+
+    foreach(string line in lines) {
+        if (line.Trim() == "")
+        {
+            continue;
+        }
+        string lowerLine = line.ToLower();
+        string[]words = lowerLine.Split(' ');
+
+        foreach( string word in words){
+            if (word == ""){
+                continue;
+            }
+
+            if( counts.ContainsKey(word)){
+                counts[word] = counts[word] + 1;
+            }
+            else {
+                counts[word] = 1;
+            }
+        }
+    }
+    return counts;
+}
